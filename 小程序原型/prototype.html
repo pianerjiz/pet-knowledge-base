@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠物知识小程序 · 原型</title>
+<style>
+  :root {
+    /* 主色系 - 橄榄绿 */
+    --primary: #6B7F3F;
+    --primary-hover: #5A6D34;
+    --primary-2: #8B9A5B;
+    --primary-light: #CBD5A3;
+    --primary-tint: #EFF3E1;
+    /* 背景与容器 */
+    --bg: #EFEBDD;
+    --surface: #F8F5E9;
+    --border: #E2DCC9;
+    /* 文字 */
+    --text-primary: #2E2A20;
+    --text-body: #4A4234;
+    --text-muted: #8A7E68;
+    /* 点缀 */
+    --accent-coral: #E88863;
+    --accent-sunny: #F2C14E;
+    /* 语义 - 红黄绿灯 */
+    --safe: #6B7F3F;
+    --safe-tint: #EFF3E1;
+    --caution: #C68A2E;
+    --caution-tint: #FBF0D8;
+    --danger: #D65A3C;
+    --danger-tint: #F7E2DC;
+    --hazard: #7E6BA6;
+    --hazard-tint: #EAE5F2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    display: flex; flex-wrap: wrap; gap: 40px;
+    justify-content: center; padding: 40px 20px;
+    color: var(--text-primary);
+  }
+  .phone {
+    width: 375px; height: 780px;
+    background: var(--surface); border-radius: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    overflow: hidden; position: relative;
+    border: 10px solid #1a1a1a;
+    display: flex; flex-direction: column;
+  }
+  .phone-label {
+    position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: var(--text-muted); white-space: nowrap;
+  }
+  .statusbar {
+    height: 44px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+  .screen { flex: 1; overflow-y: auto; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* ===== 首页 ===== */
+  .home-header {
+    padding: 8px 20px 20px;
+    background: linear-gradient(135deg, var(--primary-2), var(--primary));
+    color: #fff; border-radius: 0 0 24px 24px;
+  }
+  .home-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .home-sub { font-size: 13px; opacity: .9; margin-bottom: 16px; }
+  .search-box {
+    background: #fff; border-radius: 24px; padding: 12px 18px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.1);
+  }
+  .search-box input {
+    border: none; outline: none; flex: 1; font-size: 14px; color: var(--text-body);
+    background: transparent;
+  }
+  .search-icon { font-size: 18px; }
+
+  .section { padding: 20px; }
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; display:flex; align-items:center; gap:6px;}
+
+  .big-entry {
+    background: linear-gradient(135deg, var(--primary-tint), var(--primary-light));
+    border-radius: 20px; padding: 20px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; border: 1px solid var(--border);
+  }
+  .big-entry-text h3 { font-size: 17px; margin-bottom: 6px; color: var(--primary-hover);}
+  .big-entry-text p { font-size: 12px; color: var(--text-muted); }
+  .big-entry-emoji { font-size: 44px; }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cat-item {
+    background: var(--surface); border-radius: 16px; padding: 14px 6px;
+    text-align: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    border: 1px solid var(--border);
+  }
+  .cat-item .emoji { font-size: 26px; display: block; margin-bottom: 6px; }
+  .cat-item .label { font-size: 12px; color: var(--text-body); }
+
+  .hot-list { display: flex; flex-direction: column; gap: 10px; }
+  .hot-item {
+    background: var(--surface); border-radius: 14px; padding: 14px 16px;
+    font-size: 14px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.04); color: var(--text-body);
+    border: 1px solid var(--border);
+  }
+  .hot-item .q-tag { font-size: 11px; color: var(--primary); background: var(--primary-tint); padding: 2px 8px; border-radius: 8px; flex-shrink:0;}
+
+  /* ===== 能不能吃 页面 ===== */
+  .page { display: none; flex-direction: column; height: 100%; }
+  .page.active { display: flex; }
+  .nav-bar {
+    height: 50px; display: flex; align-items: center; padding: 0 16px;
+    background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; position: relative;
+  }
+  .nav-back { font-size: 20px; cursor: pointer; width: 30px; color: var(--text-body);}
+  .nav-title { font-size: 16px; font-weight: 600; position: absolute; left: 50%; transform: translateX(-50%); }
+
+  /* 宠物切换（狗/猫）*/
+  .pet-switch { display:flex; gap:8px; padding:12px 16px 4px; background:var(--surface); flex-shrink:0;}
+  .pet-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+    padding:9px 0; border-radius:14px; font-size:14px; font-weight:600; cursor:pointer;
+    background:var(--bg); color:var(--text-muted); border:1px solid var(--border); transition:all .15s;}
+  .pet-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .pet-btn .pe { font-size:18px; }
+
+  .tabs { display: flex; overflow-x: auto; padding: 12px 16px; gap: 8px; background: var(--surface); flex-shrink:0;}
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 6px 16px; border-radius: 16px; font-size: 13px; white-space: nowrap;
+    background: var(--primary-tint); color: var(--text-muted); cursor: pointer;
+  }
+  .tab.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+  /* 食物分类图标（线描风）*/
+  .cat-icons { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; padding:6px 8px 10px; background:var(--surface); border-bottom:1px solid var(--border); flex-shrink:0;}
+  .cat-ico { display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 2px; border-radius:14px; cursor:pointer; color:var(--text-muted); border:1px solid transparent; transition:all .15s;}
+  .cat-ico.active { background:var(--primary-tint); color:var(--primary); border-color:var(--primary-light);}
+  .cat-ico svg { width:24px; height:24px; }
+  .cat-ico .t { font-size:10px; }
+  /* 食物卡通icon */
+  .food-emoji { width:42px; height:42px; border-radius:12px; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+
+  .food-list { flex: 1; overflow-y: auto; padding: 0 16px; }
+  .food-list::-webkit-scrollbar { display: none; }
+  .food-card {
+    background: transparent; padding: 16px 2px;
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+  .food-card:last-child { border-bottom: none; }
+  .food-light { width: 40px; height: 40px; border-radius: 50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;}
+  .food-light.safe { background: var(--safe-tint); }
+  .food-light.caution { background: var(--caution-tint); }
+  .food-light.danger { background: var(--danger-tint); }
+  .food-light.hazard { background: var(--hazard-tint); }
+  .food-info { flex: 1; }
+  .food-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .food-reason { font-size: 12px; color: var(--text-muted); line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+  .food-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; flex-shrink:0; font-weight:600;}
+  .food-badge.safe { background: var(--safe-tint); color: var(--safe); }
+  .food-badge.caution { background: var(--caution-tint); color: var(--caution); }
+  .food-badge.danger { background: var(--danger-tint); color: var(--danger); }
+  .food-badge.hazard { background: var(--hazard-tint); color: var(--hazard); }
+
+  /* ===== 详情弹层 ===== */
+  .detail-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,.4);
+    display: none; align-items: flex-end; z-index: 10;
+  }
+  .detail-mask.active { display: flex; }
+  .detail-sheet {
+    background: var(--surface); width: 100%; border-radius: 24px 24px 0 0; padding: 24px 20px 30px;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%);} to {transform: translateY(0);} }
+  .detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px;}
+  .detail-head .food-light { width: 50px; height: 50px; font-size: 26px;}
+  .detail-title { font-size: 20px; font-weight: 700; }
+  .detail-row { margin-bottom: 14px; }
+  .detail-row .k { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .detail-row .v { font-size: 14px; line-height: 1.6; color: var(--text-body); }
+  .detail-close { text-align:center; margin-top: 10px; padding: 12px; background: var(--primary-tint); border-radius: 12px; cursor:pointer; font-size:14px; color: var(--primary-hover);}
+
+  /* ===== 对话页 ===== */
+  .chat-body { flex:1; overflow-y:auto; padding: 16px; background: var(--bg);}
+  .chat-body::-webkit-scrollbar{display:none;}
+  .msg { margin-bottom: 16px; display: flex; gap: 8px; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg .avatar { width: 34px; height: 34px; border-radius: 10px; flex-shrink:0;
+    display:flex;align-items:center;justify-content:center; font-size:18px;}
+  .msg.ai .avatar { background: var(--primary-tint); }
+  .msg.user .avatar { background: var(--primary-light); }
+  .bubble { max-width: 78%; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.6;}
+  .msg.ai .bubble { background: var(--surface); border-top-left-radius: 4px; color: var(--text-body);}
+  .msg.user .bubble { background: var(--primary); color:#fff; border-top-right-radius:4px;}
+  .bubble .badge-inline { display:inline-block; padding:1px 6px; border-radius:6px; font-size:11px; font-weight:600; margin-right:4px;}
+  .chat-input { padding: 12px 16px; background: var(--surface); display:flex; gap:8px; flex-shrink:0; border-top:1px solid var(--border);}
+  .chat-input input { flex:1; border:1px solid var(--border); border-radius:20px; padding:10px 16px; outline:none; font-size:14px; background:#fff;}
+  .chat-input .send { background: var(--primary); color:#fff; border:none; border-radius:20px; padding:0 18px; font-size:14px; cursor:pointer;}
+
+  /* ===== 底部 tabbar ===== */
+  .tabbar {
+    height: 60px; background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; flex-shrink: 0;
+  }
+  .tabbar-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; color:var(--text-muted);}
+  .tabbar-item.active { color: var(--primary); }
+  .tabbar-item .ico { font-size: 20px; }
+  .tabbar-item .txt { font-size: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 手机1：首页 ============ -->
+<div class="phone">
+  <div class="phone-label">① 首页</div>
+  <div class="statusbar"><span>9:41</span><span>🔋 100%</span></div>
+  <div class="screen">
+    <div class="home-header">
+      <div class="home-title">🐾 宠物百科</div>
+      <div class="home-sub">猫狗行为·症状·能不能吃，一搜就懂</div>
+      <div class="search-box" onclick="alert('点击进入对话页 → 见手机④')">
+        <span class="search-icon">🔍</span>
+        <input placeholder="狗能吃巧克力吗？猫踩奶是为什么？" readonly>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="big-entry" onclick="alert('点击进入能不能吃 → 见手机②')">
+        <div class="big-entry-text">
+          <h3>能不能吃 · 查询</h3>
+          <p>40+ 常见食物红黄绿灯，误食速查</p>
+        </div>
+        <div class="big-entry-emoji">🍽️</div>
+      </div>
+
+      <div class="section-title">🐱 猫咪知识</div>
+      <div class="cat-grid">
+        <div class="cat-item"><span class="emoji">😻</span><span class="label">行为</span></div>
+        <div class="cat-item"><span class="emoji">🤒</span><span class="label">症状</span></div>
+        <div class="cat-item"><span class="emoji">💉</span><span class="label">疫苗</span></div>
+        <div class="cat-item"><span class="emoji">🥣</span><span class="label">营养</span></div>
+      </div>
+    </div>
+
+    <div class="section" style="padding-top:0;">
+      <div class="section-title">🔥 热门问题</div>
+      <div class="hot-list">
+        <div class="hot-item"><span class="q-tag">症状</span>猫咪一直吐怎么办？</div>
+        <div class="hot-item"><span class="q-tag">行为</span>狗狗为什么爱拆家？</div>
+        <div class="hot-item"><span class="q-tag">食物</span>狗能吃葡萄吗？</div>
+        <div class="hot-item"><span class="q-tag">急救</span>猫尿不出来怎么办？</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tabbar-item active"><span class="ico">🏠</span><span class="txt">首页</span></div>
+    <div class="tabbar-item"><span class="ico">🍽️</span><span class="txt">能不能吃</span></div>
+    <div class="tabbar-item"><span class="ico">💬</span><span class="txt">问一问</span></div>
+    <div class="tabbar-item"><span class="ico">👤</span><span class="txt">我的</span></div>
+  </div>
+</div>
+
+<!-- ============ 手机2：能不能吃 分类页 ============ -->
+<div class="phone">
+  <div class="phone-label">② 能不能吃（分类浏览）</div>
+  <div class="statusbar"><span>9:41</span><span>🔋 100%</span></div>
+  <div class="page active" style="height:100%;">
+    <div class="nav-bar">
+      <span class="nav-back">‹</span>
+      <span class="nav-title">能不能吃</span>
+    </div>
+    <div class="pet-switch" id="petSwitch"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="cat-icons" id="catIcons"></div>
+    <div class="food-list" id="foodList"></div>
+  </div>
+  <div class="tabbar">
+    <div class="tabbar-item"><span class="ico">🏠</span><span class="txt">首页</span></div>
+    <div class="tabbar-item active"><span class="ico">🍽️</span><span class="txt">能不能吃</span></div>
+    <div class="tabbar-item"><span class="ico">💬</span><span class="txt">问一问</span></div>
+    <div class="tabbar-item"><span class="ico">👤</span><span class="txt">我的</span></div>
+  </div>
+  <!-- 详情弹层 -->
+  <div class="detail-mask" id="detailMask">
+    <div class="detail-sheet" id="detailSheet"></div>
+  </div>
+</div>
+
+<!-- ============ 手机3：详情示例（葡萄）============ -->
+<div class="phone">
+  <div class="phone-label">③ 食物详情（点击卡片弹出）</div>
+  <div class="statusbar"><span>9:41</span><span>🔋 100%</span></div>
+  <div class="screen" style="background: var(--bg); display:flex; align-items:flex-end;">
+    <div style="background: var(--surface); width:100%; border-radius:24px 24px 0 0; padding:24px 20px 30px;">
+      <div class="detail-head">
+        <div>
+          <div class="detail-title">葡萄 / 葡萄干</div>
+          <span class="food-badge danger">不能吃</span>
+        </div>
+      </div>
+      <div class="detail-row"><div class="k">适用宠物</div><div class="v">狗（致命）</div></div>
+      <div class="detail-row"><div class="k">危险等级</div><div class="v">致命</div></div>
+      <div class="detail-row"><div class="k">原因</div><div class="v">对狗有肾毒性，可导致急性肾衰竭，少量即可致命，葡萄干毒性更浓缩。</div></div>
+      <div class="detail-row"><div class="k">⚠️ 注意事项</div><div class="v">严禁！狗误食立即就医。注意含葡萄干的面包、点心、麦片。</div></div>
+      <div class="detail-close" onclick="closeDetail()">我知道了</div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tabbar-item"><span class="ico">🏠</span><span class="txt">首页</span></div>
+    <div class="tabbar-item active"><span class="ico">🍽️</span><span class="txt">能不能吃</span></div>
+    <div class="tabbar-item"><span class="ico">💬</span><span class="txt">问一问</span></div>
+    <div class="tabbar-item"><span class="ico">👤</span><span class="txt">我的</span></div>
+  </div>
+</div>
+
+<!-- ============ 手机4：对话页（检索框问答）============ -->
+<div class="phone">
+  <div class="phone-label">④ 问一问（Coze 智能问答）</div>
+  <div class="statusbar"><span>9:41</span><span>🔋 100%</span></div>
+  <div class="page active">
+    <div class="nav-bar">
+      <span class="nav-back">‹</span>
+      <span class="nav-title">问一问</span>
+    </div>
+    <div class="chat-body">
+      <div class="msg ai">
+        <div class="avatar">🐾</div>
+        <div class="bubble">你好呀！我是你的宠物健康顾问 🐶🐱<br>可以问我：症状、行为、能不能吃、疫苗等问题～</div>
+      </div>
+      <div class="msg user">
+        <div class="avatar">🙋</div>
+        <div class="bubble">狗能吃巧克力吗</div>
+      </div>
+      <div class="msg ai">
+        <div class="avatar">🐾</div>
+        <div class="bubble">
+          <span class="badge-inline" style="background: var(--danger-tint); color: var(--danger);">❌ 绝对禁止</span><br>
+          巧克力含<b>可可碱和咖啡因</b>，狗狗无法代谢，会引起心跳过速、抽搐甚至死亡，<b>黑巧克力毒性最强</b>。<br><br>
+          🚑 若已误食，请立即就医并告知吃了多少、什么类型的巧克力。
+        </div>
+      </div>
+    </div>
+    <div class="chat-input">
+      <input placeholder="输入你的问题…" readonly>
+      <button class="send">发送</button>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tabbar-item"><span class="ico">🏠</span><span class="txt">首页</span></div>
+    <div class="tabbar-item"><span class="ico">🍽️</span><span class="txt">能不能吃</span></div>
+    <div class="tabbar-item active"><span class="ico">💬</span><span class="txt">问一问</span></div>
+    <div class="tabbar-item"><span class="ico">👤</span><span class="txt">我的</span></div>
+  </div>
+</div>
+
+<script>
+// 内置食物数据（与 food-safety.json 一致的子集）
+// safety: safe=推荐吃 / caution=可以吃 / danger=不能吃 / hazard=危险物
+// c2: 肉蛋奶 / 主食谷物 / 蔬菜菌菇 / 水果坚果 / 调味补品
+const foods = [
+  // —— 肉蛋奶 ——
+  {name:"鸡胸肉",icon:"🍗",c2:"肉蛋奶",pet:"通用",safety:"safe",level:"低",reason:"优质低脂蛋白，肠胃不适时理想食物",tips:"水煮无调味，去骨"},
+  {name:"牛肉",icon:"🥩",c2:"肉蛋奶",pet:"通用",safety:"safe",level:"低",reason:"优质蛋白和铁，增强体质",tips:"瘦牛肉煮熟无调味，切小块"},
+  {name:"鸡蛋",icon:"🥚",c2:"肉蛋奶",pet:"通用",safety:"safe",level:"低",reason:"蛋白质和卵磷脂丰富，护毛发",tips:"必须煮熟，勿喂生蛋白"},
+  {name:"三文鱼(熟)",icon:"🐟",c2:"肉蛋奶",pet:"通用",safety:"safe",level:"低",reason:"富含Omega-3护肤美毛，生鱼有寄生虫",tips:"必须煮熟去骨，勿喂生鱼"},
+  {name:"虾(熟)",icon:"🦐",c2:"肉蛋奶",pet:"通用",safety:"caution",level:"低",reason:"高蛋白低脂，部分犬猫过敏，虾壳虾线有风险",tips:"煮熟去壳去头，少量尝试观察过敏"},
+  {name:"酸奶",icon:"🥣",c2:"肉蛋奶",pet:"通用",safety:"caution",level:"低",reason:"无糖酸奶含益生菌，但乳糖敏感者慎喂",tips:"选无糖无添加，少量，勿含木糖醇"},
+  {name:"牛奶",icon:"🍼",c2:"肉蛋奶",pet:"通用",safety:"caution",level:"低",reason:"多数成年猫狗乳糖不耐受会腹泻",tips:"选宠物专用奶或无乳糖奶"},
+  {name:"奶酪",icon:"🧀",c2:"肉蛋奶",pet:"通用",safety:"caution",level:"低",reason:"高钙高蛋白但高脂高盐，易胖",tips:"选低盐，极少量作训练奖励"},
+  {name:"火腿/香肠",icon:"🌭",c2:"肉蛋奶",pet:"通用",safety:"danger",level:"中",reason:"高盐高脂高添加剂，引发胰腺炎和钠中毒",tips:"加工肉制品避免"},
+  {name:"熟鸡骨",icon:"🦴",c2:"肉蛋奶",pet:"通用",safety:"danger",level:"高",reason:"煮熟禽类骨头易碎成尖锐碎片，划伤消化道",tips:"严禁！"},
+  // —— 主食谷物 ——
+  {name:"米饭",icon:"🍚",c2:"主食谷物",pet:"通用",safety:"safe",level:"低",reason:"易消化，配鸡肉是经典护胃餐",tips:"白米饭煮软，适量"},
+  {name:"红薯",icon:"🍠",c2:"主食谷物",pet:"通用",safety:"safe",level:"低",reason:"富含纤维维生素，煮熟后健康零食",tips:"煮熟去皮，适量防胀气"},
+  {name:"燕麦",icon:"🌾",c2:"主食谷物",pet:"通用",safety:"safe",level:"低",reason:"富含纤维，适合对小麦过敏的狗",tips:"煮熟无糖，少量"},
+  {name:"玉米",icon:"🌽",c2:"主食谷物",pet:"通用",safety:"caution",level:"低",reason:"少量玉米粒可以，玉米芯有肠梗阻风险",tips:"只喂玉米粒，严禁整根/玉米芯"},
+  {name:"面包",icon:"🍞",c2:"主食谷物",pet:"通用",safety:"caution",level:"低",reason:"白面包少量无害但无营养，含糖/葡萄干款危险",tips:"少量原味，勿喂含葡萄干/木糖醇/洋葱款"},
+  {name:"生面团",icon:"🥟",c2:"主食谷物",pet:"通用",safety:"danger",level:"高",reason:"胃中持续发酵产气使胃膨胀扭转，产酒精中毒",tips:"严禁！烘焙时看管好"},
+  // —— 蔬菜菌菇 ——
+  {name:"胡萝卜",icon:"🥕",c2:"蔬菜菌菇",pet:"通用",safety:"safe",level:"低",reason:"富含β-胡萝卜素和纤维，煮熟或生食均可，是健康零食",tips:"切小块防噎，适量喂食"},
+  {name:"南瓜",icon:"🎃",c2:"蔬菜菌菇",pet:"通用",safety:"safe",level:"低",reason:"富含纤维，有助于缓解便秘和腹泻",tips:"煮熟去皮去籽，纯南瓜泥"},
+  {name:"黄瓜",icon:"🥒",c2:"蔬菜菌菇",pet:"通用",safety:"safe",level:"低",reason:"水分高热量低，适合减肥期零食",tips:"切片适量"},
+  {name:"西兰花",icon:"🥦",c2:"蔬菜菌菇",pet:"通用",safety:"caution",level:"低",reason:"少量可以，大量会引起胀气和肠胃不适",tips:"煮熟切碎，占日粮不超过10%"},
+  {name:"香菇",icon:"🍄",c2:"蔬菜菌菇",pet:"通用",safety:"caution",level:"低",reason:"煮熟少量可以，生食难消化，野生菌类风险高",tips:"仅喂食用菌，煮熟切碎少量"},
+  {name:"菠菜",icon:"🥬",c2:"蔬菜菌菇",pet:"通用",safety:"caution",level:"低",reason:"含草酸，泌尿系统结石或肾病宠物需谨慎",tips:"健康宠物焯水后少量喂"},
+  {name:"洋葱",icon:"🧅",c2:"蔬菜菌菇",pet:"通用",safety:"danger",level:"致命",reason:"含硫化物破坏红细胞导致溶血性贫血，猫更敏感",tips:"严禁！包括洋葱粉和含洋葱的加工食品"},
+  {name:"生土豆",icon:"🥔",c2:"蔬菜菌菇",pet:"通用",safety:"danger",level:"中",reason:"生土豆及发芽变绿部分含龙葵素，引起中毒",tips:"严禁生食，熟土豆去皮少量可"},
+  // —— 水果坚果 ——
+  {name:"苹果",icon:"🍎",c2:"水果坚果",pet:"通用",safety:"safe",level:"低",reason:"果肉富含纤维维生素，但籽含微量氰化物",tips:"去核去籽，切块喂果肉"},
+  {name:"香蕉",icon:"🍌",c2:"水果坚果",pet:"通用",safety:"safe",level:"低",reason:"含钾和维生素，糖分较高",tips:"少量作零食，糖尿病宠物避免"},
+  {name:"西瓜",icon:"🍉",c2:"水果坚果",pet:"通用",safety:"safe",level:"低",reason:"补水解暑，去籽果肉可以",tips:"去籽去皮，适量防腹泻"},
+  {name:"蓝莓",icon:"🫐",c2:"水果坚果",pet:"通用",safety:"safe",level:"低",reason:"抗氧化剂丰富，低热量健康零食",tips:"新鲜蓝莓，适量"},
+  {name:"花生",icon:"🥜",c2:"水果坚果",pet:"通用",safety:"caution",level:"低",reason:"无盐原味少量可以，高脂易胖，注意花生酱含木糖醇风险",tips:"无盐无添加，少量，勿喂含木糖醇花生酱"},
+  {name:"葡萄/葡萄干",icon:"🍇",c2:"水果坚果",pet:"狗",safety:"danger",level:"致命",reason:"对狗有肾毒性，可导致急性肾衰竭，少量即可致命",tips:"严禁！误食立即就医"},
+  {name:"牛油果",icon:"🥑",c2:"水果坚果",pet:"通用",safety:"danger",level:"中",reason:"含persin引起呕吐腹泻，果核有窒息堵塞风险",tips:"不建议喂食"},
+  {name:"夏威夷果",icon:"🌰",c2:"水果坚果",pet:"狗",safety:"danger",level:"高",reason:"对狗有神经毒性，引起虚弱、震颤、发热",tips:"严禁！坚果类普遍高脂需警惕"},
+  {name:"核桃",icon:"🥥",c2:"水果坚果",pet:"通用",safety:"danger",level:"中",reason:"高脂易致胰腺炎，霉变核桃含神经毒素",tips:"不建议喂食"},
+  // —— 调味补品 ——
+  {name:"鱼油",icon:"💊",c2:"调味补品",pet:"通用",safety:"safe",level:"低",reason:"补充Omega-3，护肤美毛、抗炎护关节",tips:"按体重适量，选宠物专用"},
+  {name:"益生菌",icon:"🦠",c2:"调味补品",pet:"通用",safety:"safe",level:"低",reason:"调理肠道菌群，缓解软便腹泻",tips:"选宠物专用菌株，按说明用量"},
+  {name:"蜂蜜",icon:"🍯",c2:"调味补品",pet:"通用",safety:"caution",level:"低",reason:"少量可缓解过敏/补充能量，但高糖，1岁以下幼犬有肉毒杆菌风险",tips:"极少量，幼犬/糖尿病禁喂"},
+  {name:"盐",icon:"🧂",c2:"调味补品",pet:"通用",safety:"caution",level:"中",reason:"宠物需盐但极少量，过量致钠中毒、加重心肾负担",tips:"勿喂人类调味食物，严格控盐"},
+  {name:"大蒜",icon:"🧄",c2:"调味补品",pet:"通用",safety:"danger",level:"高",reason:"毒性比洋葱更强，导致溶血性贫血",tips:"严禁！勿信大蒜驱虫偏方"},
+  {name:"木糖醇",icon:"🍬",c2:"调味补品",pet:"狗",safety:"danger",level:"致命",reason:"无糖食品常见，引起狗血糖骤降肝衰竭，极微量致命",tips:"严禁！检查无糖食品、口香糖、花生酱成分"},
+  {name:"巧克力",icon:"🍫",c2:"调味补品",pet:"通用",safety:"danger",level:"致命",reason:"含可可碱咖啡因，引起心跳过速抽搐死亡，黑巧克力毒性更强",tips:"严禁！误食立即就医"},
+  {name:"咖啡/茶",icon:"☕",c2:"调味补品",pet:"通用",safety:"danger",level:"高",reason:"咖啡因刺激心脏神经系统，中毒躁动抽搐",tips:"严禁，包括咖啡渣茶叶"},
+  // —— 危险物 / 有害物（非食物）——
+  {name:"百合",icon:"🌸",c2:"有害植物",pet:"猫",safety:"hazard",level:"致命",reason:"对猫极强肾毒性，接触花粉、喝花瓶水都可致死",tips:"养猫家庭严禁摆放百合！误触立即就医"},
+  {name:"绿萝",icon:"🪴",c2:"有害植物",pet:"通用",safety:"hazard",level:"中",reason:"含草酸钙晶体，啃咬引起口腔灼烧、流口水、呕吐",tips:"放在宠物够不到的地方"},
+  {name:"杜鹃花",icon:"🌺",c2:"有害植物",pet:"通用",safety:"hazard",level:"高",reason:"含梫木毒素影响心脏神经，中毒可致命",tips:"严禁接触"},
+  {name:"满天星",icon:"💐",c2:"有害植物",pet:"通用",safety:"hazard",level:"中",reason:"常见鲜花，含皆苷引起呕吐腹泻、精神沉郁",tips:"花束中常见，避免宠物啃咬"},
+  {name:"精油/香薰",icon:"🕯️",c2:"化学日用",pet:"猫",safety:"hazard",level:"高",reason:"猫缺乏代谢酶，茶树、桦檙等精油经皮肤/呼吸中毒",tips:"养猫家庭慎用香薰机和精油"},
+  {name:"油漆/涂料",icon:"🎨",c2:"化学日用",pet:"通用",safety:"hazard",level:"高",reason:"含铅和挥发物，导致重金属中毒和呼吸道损伤",tips:"装修期隔离宠物，通风后再入住"},
+  {name:"防冻液(乙二醇)",icon:"🧴",c2:"化学日用",pet:"通用",safety:"hazard",level:"致命",reason:"味甜易误食，极少量即导致急性肾衰竭死亡",tips:"严禁！车库/停车场注意泄漏，误食立即就医"},
+  {name:"灭鼠药",icon:"☠️",c2:"化学日用",pet:"通用",safety:"hazard",level:"致命",reason:"抗凝血类鼠药导致内出血，误食可致命",tips:"严禁！包括误食中毒鼠，立即就医并带上药包装"},
+  {name:"人用药(布洛芬等)",icon:"💊",c2:"化学日用",pet:"通用",safety:"hazard",level:"高",reason:"布洛芬、对乙酰氨基酚等对猫狗毒性极强，损伤肾/肝/血细胞",tips:"严禁自行喂人用药！遵医嘱用宠物专用药"}
+];
+const cats = ["肉蛋奶","主食谷物","蔬菜菌菇","水果坚果","调味补品"];
+// 线描 outline 风格分类图标
+const catIconSvg = {
+  "肉蛋奶": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 10.5a4.5 4.5 0 1 0-4.2 2.9L4.6 18a1.8 1.8 0 0 0 2.5 2.5l4.6-4.6a4.5 4.5 0 0 0 1.8-5.4z"/><path d="M13.5 10.5 19 5m-1.5-1L20 6.5"/></svg>`,
+  "主食谷物": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5h18a9 9 0 0 1-18 0z"/><path d="M7.5 11.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"/></svg>`,
+  "蔬菜菌菇": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 16 0z"/><path d="M9.5 11v5.5a2.5 2.5 0 0 0 5 0V11"/></svg>`,
+  "水果坚果": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-1.6-2.2-5.2-2.2-6.8 0-1.9 2.6-1 7.4 1.6 10.4 1 1.2 2.6 1.2 3.6.3 1 .9 2.6.9 3.6-.3 2.6-3 3.5-7.8 1.6-10.4C17 5.8 13.6 5.8 12 8z"/><path d="M12 8c0-2 1-3.2 3-3.6"/></svg>`,
+  "调味补品": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3l1.2 2A3 3 0 0 1 16 10.5V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-8.5A3 3 0 0 1 8.8 8L10 6z"/><path d="M8.5 13h7"/></svg>`
+};
+// 宠物维度
+const pets = [{k:"狗",e:"🐶"},{k:"猫",e:"🐱"}];
+const tabs = [{k:"safe",t:"推荐吃"},{k:"caution",t:"可以吃"},{k:"danger",t:"不能吃"},{k:"hazard",t:"危险物"}];
+const lightIcon = {safe:"✅",caution:"⚠️",danger:"🚫",hazard:"☠️"};
+const badgeText = {safe:"推荐吃",caution:"可以吃",danger:"不能吃",hazard:"危险物"};
+let curPet = "狗";
+let curTab = "safe";
+let curCat = "肉蛋奶";
+
+function petMatch(f){ return f.pet===curPet || f.pet==="通用"; }
+function renderPetSwitch(){
+  document.getElementById("petSwitch").innerHTML = pets.map(p=>
+    `<div class="pet-btn ${p.k===curPet?'active':''}" onclick="selPet('${p.k}')"><span class="pe">${p.e}</span>${p.k}</div>`).join("");
+}
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = tabs.map(t=>
+    `<div class="tab ${t.k===curTab?'active':''}" onclick="selTab('${t.k}')">${t.t}</div>`).join("");
+}
+function renderCatIcons(){
+  const box = document.getElementById("catIcons");
+  if(curTab==="hazard"){ box.style.display="none"; box.innerHTML=""; return; }
+  box.style.display="grid";
+  box.innerHTML = cats.map(c=>
+    `<div class="cat-ico ${c===curCat?'active':''}" onclick="selCat('${c}')">${catIconSvg[c]}<span class="t">${c}</span></div>`).join("");
+}
+function selPet(k){ curPet=k; renderPetSwitch(); renderList(); }
+function selTab(k){ curTab=k; renderTabs(); renderCatIcons(); renderList(); }
+function selCat(c){ curCat=c; renderCatIcons(); renderList(); }
+function renderList(){
+  let list;
+  if(curTab==="hazard"){
+    list = foods.filter(f=>f.safety==="hazard" && petMatch(f));
+  } else {
+    list = foods.filter(f=>f.safety===curTab && f.c2===curCat && petMatch(f));
+  }
+  const box = document.getElementById("foodList");
+  if(!list.length){
+    const scope = curTab==="hazard" ? `「${curPet}」暂无危险物条目` : `该分类下暂无「${curPet}·${badgeText[curTab]}」的条目`;
+    box.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:40px 20px;font-size:13px;">${scope} 🐾</div>`;
+    return;
+  }
+  box.innerHTML = list.map((f,i)=>`
+    <div class="food-card ${f.safety}" onclick='showDetail(${JSON.stringify(f).replace(/'/g,"&#39;")})'>
+      <div class="food-emoji">${f.icon||'🍽️'}</div>
+      <div class="food-info">
+        <div class="food-name">${f.name}</div>
+        <div class="food-reason">${f.reason}</div>
+      </div>
+      <span class="food-badge ${f.safety}">${badgeText[f.safety]}</span>
+    </div>`).join("");
+}
+function showDetail(f){
+  document.getElementById("detailSheet").innerHTML = `
+    <div class="detail-head">
+      <div><div class="detail-title">${f.name}</div>
+      <span class="food-badge ${f.safety}">${badgeText[f.safety]}</span></div>
+    </div>
+    <div class="detail-row"><div class="k">适用宠物</div><div class="v">${f.pet}</div></div>
+    <div class="detail-row"><div class="k">危险等级</div><div class="v">${f.level}</div></div>
+    <div class="detail-row"><div class="k">原因</div><div class="v">${f.reason}</div></div>
+    <div class="detail-row"><div class="k">⚠️ 注意事项</div><div class="v">${f.tips}</div></div>
+    <div class="detail-close" onclick="closeDetail()">我知道了</div>`;
+  document.getElementById("detailMask").classList.add("active");
+}
+function closeDetail(){ document.getElementById("detailMask").classList.remove("active"); }
+renderPetSwitch(); renderTabs(); renderCatIcons(); renderList();
+</script>
+</body>
+</html>
